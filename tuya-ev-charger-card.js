@@ -1443,7 +1443,12 @@ var TuyaEvChargerCard = class extends i4 {
   _resolveEntities(config) {
     const token = this._normalizeToken(config.charger_name);
     const c4 = config.entities ?? {};
-    const fb = (domain, suffix) => token ? `${domain}.${token}_${suffix}` : void 0;
+    const fb = (domain, suffix) => {
+      if (!token) return void 0;
+      const spec = ENTITY_FIELD_SPECS.find((f3) => f3.domain === domain && f3.suffixes.includes(suffix));
+      const found = (spec?.suffixes ?? [suffix]).map((x2) => `${domain}.${token}_${x2}`).find((id) => this.hass?.states[id]);
+      return found ?? `${domain}.${token}_${suffix}`;
+    };
     const byRole = this._discoverByRole();
     return {
       power: c4.power ?? byRole.power ?? fb("sensor", "power_l1"),
@@ -2884,27 +2889,27 @@ TuyaEvChargerCard.styles = i`
   `;
 customElements.define("tuya-ev-charger-card", TuyaEvChargerCard);
 var ENTITY_FIELD_SPECS = [
-  { key: "charge_session", label: "Charge session switch", domain: "switch", suffixes: ["charge_session"] },
-  { key: "surplus_mode", label: "Surplus mode switch", domain: "switch", suffixes: ["surplus_mode"] },
+  { key: "charge_session", label: "Charge session switch", domain: "switch", suffixes: ["charging_session", "charge_session"] },
+  { key: "surplus_mode", label: "Surplus mode switch", domain: "switch", suffixes: ["solar_surplus_mode", "surplus_mode"] },
   { key: "surplus_profile", label: "Surplus profile select", domain: "select", suffixes: ["surplus_profile"] },
-  { key: "charge_current", label: "Charge current number", domain: "number", suffixes: ["charge_current"] },
-  { key: "surplus_start_threshold", label: "Start threshold number", domain: "number", suffixes: ["surplus_start_threshold_w"] },
-  { key: "surplus_stop_threshold", label: "Stop threshold number", domain: "number", suffixes: ["surplus_stop_threshold_w"] },
-  { key: "schedule_enabled", label: "Schedule switch", domain: "switch", suffixes: ["schedule_enabled"] },
-  { key: "schedule_start", label: "Schedule start time", domain: "time", suffixes: ["schedule_start"] },
-  { key: "schedule_end", label: "Schedule end time", domain: "time", suffixes: ["schedule_end"] },
+  { key: "charge_current", label: "Charge current number", domain: "number", suffixes: ["current_setpoint", "charge_current"] },
+  { key: "surplus_start_threshold", label: "Start threshold number", domain: "number", suffixes: ["surplus_start_threshold", "surplus_start_threshold_w"] },
+  { key: "surplus_stop_threshold", label: "Stop threshold number", domain: "number", suffixes: ["surplus_stop_threshold", "surplus_stop_threshold_w"] },
+  { key: "schedule_enabled", label: "Schedule switch", domain: "switch", suffixes: ["scheduled_charging", "schedule_enabled"] },
+  { key: "schedule_start", label: "Schedule start time", domain: "time", suffixes: ["schedule_start_time", "schedule_start"] },
+  { key: "schedule_end", label: "Schedule end time", domain: "time", suffixes: ["schedule_end_time", "schedule_end"] },
   { key: "power", label: "Power sensor", domain: "sensor", suffixes: ["power_l1"] },
   { key: "current", label: "Current sensor", domain: "sensor", suffixes: ["current_l1"] },
   { key: "voltage", label: "Voltage sensor", domain: "sensor", suffixes: ["voltage_l1"] },
   { key: "temperature", label: "Temperature sensor", domain: "sensor", suffixes: ["temperature"] },
   { key: "work_state", label: "Work state sensor", domain: "sensor", suffixes: ["work_state"] },
-  { key: "selftest", label: "Self-test sensor", domain: "sensor", suffixes: ["selftest"] },
+  { key: "selftest", label: "Self-test sensor", domain: "sensor", suffixes: ["self_test_result", "selftest"] },
   { key: "alarm", label: "Alarm sensor", domain: "sensor", suffixes: ["alarm"] },
   { key: "last_decision", label: "Last decision sensor", domain: "sensor", suffixes: ["surplus_last_decision_reason"] },
-  { key: "surplus_effective", label: "Effective surplus sensor", domain: "sensor", suffixes: ["surplus_effective_w"] },
-  { key: "surplus_raw", label: "Raw surplus sensor", domain: "sensor", suffixes: ["surplus_raw_w"] },
-  { key: "surplus_discharge_over_limit", label: "Battery over-limit sensor", domain: "sensor", suffixes: ["surplus_battery_discharge_over_limit_w"] },
-  { key: "surplus_target_current", label: "Target current sensor", domain: "sensor", suffixes: ["surplus_target_current_a"] },
+  { key: "surplus_effective", label: "Effective surplus sensor", domain: "sensor", suffixes: ["effective_surplus", "surplus_effective_w"] },
+  { key: "surplus_raw", label: "Raw surplus sensor", domain: "sensor", suffixes: ["raw_surplus", "surplus_raw_w"] },
+  { key: "surplus_discharge_over_limit", label: "Battery over-limit sensor", domain: "sensor", suffixes: ["battery_discharge_over_limit", "surplus_battery_discharge_over_limit_w"] },
+  { key: "surplus_target_current", label: "Target current sensor", domain: "sensor", suffixes: ["surplus_target_current", "surplus_target_current_a"] },
   { key: "regulation_active", label: "Regulation active binary sensor", domain: "binary_sensor", suffixes: ["surplus_regulation_active"] },
   { key: "reboot", label: "Reboot button", domain: "button", suffixes: ["reboot_charger"] }
 ];
